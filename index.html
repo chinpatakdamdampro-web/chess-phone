@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess with Gojo and Sukuna</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #14161c;
+        color: #e9ecf3;
+        font: 17px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        padding: 24px;
+      }
+      main { width: min(560px, 100%); }
+      h1 { font-size: 1.55rem; margin: 0 0 6px; }
+      p { margin: 0 0 18px; color: #aab2c4; }
+      .btn {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        background: #6c5ce7;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.15rem;
+        padding: 18px 20px;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px #0006;
+        margin-bottom: 12px;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.alt2 { background: #2b3040; }
+      .alt { color: #9aa4bb; font-size: 0.95rem; margin-top: 12px; }
+      h2 { font-size: 1rem; margin: 30px 0 8px; color: #cfd6e6; }
+      ol { margin: 0; padding-left: 20px; color: #aab2c4; }
+      li { margin-bottom: 8px; }
+      code { background: #23262f; padding: 2px 6px; border-radius: 5px; color: #dfe4f0; }
+      .size { color: #7f889d; font-size: 0.9rem; text-align: center; margin-top: 10px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Chess with Gojo and Sukuna</h1>
+      <p>One file. Works with no internet. Gojo, Sukuna and their skills are included, with separate settings for each.</p>
+      <a class="btn" href="chess-phone.html" download="chess-phone.html">Download the game</a>
+      <div class="size">chess-phone.html &middot; 6 MB &middot; one file</div>
+      <a class="btn alt2" href="chess-phone.html">Play in the browser</a>
+
+      <h2>Open it on the phone</h2>
+      <ol>
+        <li>Download the file on the phone.</li>
+        <li>Open the Files app and tap <code>chess-phone.html</code>.</li>
+        <li>Choose Chrome. Or type <code>file:///sdcard/Download/chess-phone.html</code> in Chrome.</li>
+      </ol>
+
+      <h2>Play on two phones with no internet</h2>
+      <a class="btn alt2" href="lan_server.py" download="lan_server.py">Download the helper file</a>
+      <div class="size">lan_server.py &middot; 5 KB &middot; for Termux</div>
+      <ol>
+        <li>Get the helper file above and put it in the same folder as the game file on one phone.</li>
+        <li>Install Termux on that phone. Run <code>pkg install python</code>, then <code>python lan_server.py</code>.</li>
+        <li>It shows an address like <code>http://192.168.43.1:8000/</code>. Open that on both phones.</li>
+        <li>On one phone tap <b>Host, no internet</b>. On the other tap <b>Join, no internet</b>.</li>
+      </ol>
+
+      <div class="alt">Two phones with internet? Open the game and use a room code.</div>
+    </main>
+  </body>
+</html>
