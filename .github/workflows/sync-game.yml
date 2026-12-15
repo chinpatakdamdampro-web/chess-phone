@@ -1,0 +1,49 @@
+name: Sync chess-phone.html
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Direct link to the game HTML file"
+        required: false
+        default: "https://chessground-phone-bt9jst-preview.freebuff.site/get-chess-phone"
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download game file
+        env:
+          URL: ${{ inputs.url || 'https://chessground-phone-bt9jst-preview.freebuff.site/get-chess-phone' }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "$URL" -o chess-phone.new
+          size=$(wc -c < chess-phone.new)
+          echo "Downloaded $size bytes"
+          if [ "$size" -lt 1000000 ]; then
+            echo "File is too small. Stop."
+            exit 1
+          fi
+          if ! grep -q "Sukuna" chess-phone.new || ! grep -q "</html>" chess-phone.new; then
+            echo "File looks wrong. Stop."
+            exit 1
+          fi
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          mv chess-phone.new chess-phone.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chess-phone.html
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git commit -m "Update chess-phone.html"
+          git push
