@@ -4,23 +4,31 @@ One-file chess game for the phone. Gojo (white) and Sukuna (black) are separate 
 
 ## Links
 
-- Play in the browser: https://chinpatakdamdampro-web.github.io/chess-phone/chess-phone.html
-- Download the game: https://chinpatakdamdampro-web.github.io/chess-phone/chess-phone.html (or the Download button on the page)
-- Home page: https://chinpatakdamdampro-web.github.io/chess-phone/
-- GitHub file: [chess-phone.html](chess-phone.html)
+- Play or download the game: https://chinpatakdamdampro-web.github.io/chess-phone/chess-phone.html
+- Home page with the download button: https://chinpatakdamdampro-web.github.io/chess-phone/
+- GitHub repository: https://github.com/chinpatakdamdampro-web/chess-phone
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `chess-phone.html` | The game. One file, about 6 MB. Works with no internet. |
 | `index.html` | Small page with the download button. |
 | `lan_server.py` | Helper for two phones with no internet (Termux). |
 | `MOBILE-GUIDE.md` | How to get the game on the phone and how to play. |
-| `.github/workflows/sync-game.yml` | Downloads the newest game file and commits it here. |
+| `.github/workflows/sync-game.yml` | Gets the newest game file and deploys it to GitHub Pages. |
+| `chess-phone.html` | The game (about 6 MB). The workflow adds it to the web page at deploy time. |
 
 ## Updates
 
-The workflow `Sync chess-phone.html` runs on a schedule and can be started by hand. It downloads the newest file from the Freebuff site, checks it, and commits it to `main`. GitHub Pages then serves the new file.
+The workflow **Deploy chess game** runs on each push, every 6 hours, and by hand.
+It downloads the newest `chess-phone.html` from the Freebuff site, checks it
+(it must be larger than 1 MB and contain "Sukuna"), and deploys the folder to
+GitHub Pages. The link never changes.
 
-The build source is in the Freebuff project (`app/template.html`, `chessground/`). Run `python3 app/build.py` to make `chess-phone.html`.
+To update by hand: on GitHub open **Actions**, pick **Deploy chess game**, then
+**Run workflow**. You can paste a different direct link in the `url` box.
+
+## Build
+
+The build source is in the Freebuff project (`app/template.html`, `chessground/`).
+Run `python3 app/build.py` to make `chess-phone.html`.
