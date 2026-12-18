@@ -508,6 +508,48 @@ coords.squares:nth-of-type(even) :nth-child(even) {
         font-weight: 700;
         text-shadow: 0 0 2px #000, 0 0 3px #000;
       }
+      /* Coordinates sit inside each square and use percent sizes only, so
+         the rank numbers and file letters line up at every board size. */
+      .cg-wrap coords.ranks {
+        left: 0;
+        top: 0;
+        width: 12.5%;
+        height: 100%;
+        flex-flow: column-reverse;
+      }
+      .cg-wrap coords.ranks.black {
+        flex-flow: column;
+      }
+      .cg-wrap coords.ranks coord {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 4px;
+        transform: none;
+        line-height: 1;
+      }
+      .cg-wrap coords.files {
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 12.5%;
+        flex-flow: row;
+        align-items: flex-end;
+      }
+      .cg-wrap coords.files.black {
+        flex-flow: row-reverse;
+      }
+      .cg-wrap coords.files coord {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 3px;
+        line-height: 1;
+      }
       .moves {
         flex: none;
         height: calc(34px + env(safe-area-inset-bottom));
@@ -1832,45 +1874,145 @@ coords.squares:nth-of-type(even) :nth-child(even) {
 
       /* ---------- game review ---------- */
 
+      #review .screenIn.revIn {
+        max-width: 980px;
+      }
+      .revGrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .revLeft {
+        min-width: 0;
+      }
+      #review .revBoardSlot .boardArea {
+        flex: none;
+        display: block;
+        padding: 0;
+      }
+      #review .revBoardSlot .boardCol {
+        width: 100% !important;
+      }
+      .revNav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .revNav .icon {
+        width: 38px;
+        height: 38px;
+        line-height: 38px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .revNav .icon[disabled] {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .revNavText {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 650;
+        color: #d8d3cc;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .revRight {
+        min-width: 0;
+      }
+      @media (min-width: 800px) {
+        .revGrid {
+          grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+          align-items: start;
+        }
+        .revRight {
+          display: flex;
+          flex-direction: column;
+          max-height: calc(100dvh - 96px);
+        }
+        .revList {
+          overflow-y: auto;
+          min-height: 0;
+        }
+      }
       .reviewHead {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         margin-bottom: 10px;
       }
       .revSide {
         flex: 1;
-        padding: 9px;
+        min-width: 0;
+        padding: 10px 11px 9px;
         border: 1px solid #3a3733;
         border-radius: 12px;
-        background: #2a2724;
-        text-align: center;
+        background: linear-gradient(180deg, #2d2a26, #252220);
+      }
+      .revWho {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #a9a39b;
+      }
+      .revWho i {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #f1ece4;
+        border: 1px solid #0f0e0c;
+      }
+      .revWho i.b {
+        background: #2b2926;
+        border-color: #6f675d;
       }
       .revSide b {
         display: block;
-        font-size: 24px;
-        line-height: 1.15;
+        margin-top: 3px;
+        font-size: 27px;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
       }
-      .revSide span {
-        font-size: 10.5px;
-        letter-spacing: 0.06em;
-        color: #a9a39b;
+      .revMeter {
+        display: flex;
+        gap: 2px;
+        height: 6px;
+        margin: 7px 0 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #1b1917;
       }
-      .revCounts {
+      .revMeter i {
+        display: block;
+        height: 100%;
+        min-width: 2px;
+      }
+      .revChips {
         display: flex;
         flex-wrap: wrap;
-        gap: 7px 13px;
-        margin: 8px 0 12px;
+        gap: 3px 8px;
+        min-height: 17px;
       }
-      .revCount {
-        display: flex;
+      .revChip {
+        display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: 2px;
         font-size: 11.5px;
-        color: #b9b4ad;
+        font-weight: 600;
+        color: #c9c3bb;
+        font-variant-numeric: tabular-nums;
       }
-      .revCount svg {
-        width: 15px;
-        height: 15px;
+      .revChip svg {
+        width: 16px;
+        height: 16px;
       }
       .revList {
         display: flex;
@@ -1879,42 +2021,88 @@ coords.squares:nth-of-type(even) :nth-child(even) {
       }
       .revRow {
         display: grid;
-        grid-template-columns: 30px 46px 1fr 18px 30px;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 6px;
-        border-radius: 8px;
+        grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 3px;
+        padding: 2px 3px;
+        border-radius: 7px;
         background: #262320;
         font-size: 13px;
-        cursor: pointer;
       }
       .revRow:nth-child(even) {
         background: #2b2825;
       }
-      .revRow.cur {
-        outline: 1px solid #7fa650;
+      .revNum {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 3px;
+        font-size: 11.5px;
+        color: #857f77;
+        font-variant-numeric: tabular-nums;
       }
-      .revIc {
-        width: 20px;
-        height: 20px;
+      .revPly {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        padding: 5px 5px;
+        border-radius: 6px;
+        border: 0;
+        background: transparent;
+        color: #e9e6e1;
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
       }
-      .revIc svg {
+      .revPly.empty {
+        cursor: default;
+      }
+      .revPly .san {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .revPly .ic {
+        flex: none;
+        width: 18px;
+        height: 18px;
+      }
+      .revPly .ic svg {
+        display: block;
         width: 100%;
         height: 100%;
       }
-      .revSan {
-        font-weight: 600;
+      .revPly.cur {
+        background: #3e5730;
+        box-shadow: inset 0 0 0 1px #7fa650;
+        color: #fff;
       }
-      .revLoss {
-        font-size: 11px;
-        color: #a9a39b;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
+      .revPly.bad {
+        background: rgba(250, 65, 45, 0.14);
+      }
+      .revPly.cur.bad {
+        background: rgba(250, 65, 45, 0.32);
+        box-shadow: inset 0 0 0 1px #d8574a;
+      }
+      .revPly.warn {
+        background: rgba(247, 198, 49, 0.1);
+      }
+      .revPly.cur.warn {
+        background: rgba(247, 198, 49, 0.26);
+        box-shadow: inset 0 0 0 1px #d6b23a;
       }
       .revEmpty {
-        padding: 6px;
+        padding: 10px;
         text-align: center;
         color: #8d8780;
+      }
+      .playerRow .mat {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #a3b880;
+        font-variant-numeric: tabular-nums;
       }
 
       /* ---------- classification icon on the board ---------- */
@@ -2203,10 +2391,6 @@ coords.squares:nth-of-type(even) :nth-child(even) {
       }
       .revRow {
         border-radius: 7px;
-      }
-      .revRow.cur {
-        outline: 1px solid #7fa650;
-        background: #343027;
       }
       .playerRow .right {
         display: flex;
@@ -2529,7 +2713,7 @@ coords.squares:nth-of-type(even) :nth-child(even) {
         background: linear-gradient(180deg, #45202f, #321622);
         border-color: #6b3449;
       }
-      html.blossom .revCount {
+      html.blossom .revChip {
         color: #d8a9ba;
       }
       html.blossom .revRow {
@@ -2538,11 +2722,17 @@ coords.squares:nth-of-type(even) :nth-child(even) {
       html.blossom .revRow:nth-child(even) {
         background: #3d1e2b;
       }
-      html.blossom .revRow.cur {
-        outline-color: #f08bb0;
+      html.blossom .revPly.cur {
         background: #4a2435;
+        box-shadow: inset 0 0 0 1px #f08bb0;
       }
-      html.blossom .revLoss,
+      html.blossom .revPly.bad {
+        background: rgba(250, 65, 45, 0.18);
+      }
+      html.blossom .revPly.cur.bad {
+        background: rgba(250, 65, 45, 0.38);
+      }
+      html.blossom .revNum,
       html.blossom .revEmpty {
         color: #c490a3;
       }
@@ -2927,6 +3117,7 @@ coords.squares:nth-of-type(even) :nth-child(even) {
           <div class="playerRow" id="pTop">
             <span class="who"><i class="dot" id="pTopDot"></i><span id="pTopName">Black</span></span>
             <span class="right">
+              <span class="mat" id="pTopMat"></span>
               <span class="side" id="pTopSide"></span>
               <span class="clock" id="pTopClock" hidden>0:00</span>
             </span>
@@ -2941,6 +3132,7 @@ coords.squares:nth-of-type(even) :nth-child(even) {
           <div class="playerRow" id="pBot">
             <span class="who"><i class="dot" id="pBotDot"></i><span id="pBotName">White</span></span>
             <span class="right">
+              <span class="mat" id="pBotMat"></span>
               <span class="side" id="pBotSide"></span>
               <span class="clock" id="pBotClock" hidden>0:00</span>
             </span>
@@ -3228,19 +3420,42 @@ coords.squares:nth-of-type(even) :nth-child(even) {
     </div>
 
     <div class="screen" id="review" hidden>
-      <div class="screenIn">
+      <div class="screenIn revIn">
         <div class="screenTop">
           <h2>Game review</h2>
           <button class="icon" id="revClose" aria-label="Close review">✕</button>
         </div>
-        <div class="reviewHead">
-          <div class="revSide"><b id="revAccW">–</b><span>WHITE ACCURACY</span></div>
-          <div class="revSide"><b id="revAccB">–</b><span>BLACK ACCURACY</span></div>
+        <div class="revGrid">
+          <div class="revLeft">
+            <div class="revBoardSlot" id="revBoardSlot"></div>
+            <div class="revNav">
+              <button class="icon" id="revFirst" aria-label="First move">⏮</button>
+              <button class="icon" id="revPrev" aria-label="Previous move">‹</button>
+              <span class="revNavText" id="revNavText">Start</span>
+              <button class="icon" id="revNext" aria-label="Next move">›</button>
+              <button class="icon" id="revLast" aria-label="Last move">⏭</button>
+            </div>
+          </div>
+          <div class="revRight">
+            <div class="reviewHead">
+              <div class="revSide">
+                <div class="revWho"><i></i><span>White</span></div>
+                <b id="revAccW">–</b>
+                <div class="revMeter" id="revMeterW"></div>
+                <div class="revChips" id="revChipsW"></div>
+              </div>
+              <div class="revSide">
+                <div class="revWho"><i class="b"></i><span>Black</span></div>
+                <b id="revAccB">–</b>
+                <div class="revMeter" id="revMeterB"></div>
+                <div class="revChips" id="revChipsB"></div>
+              </div>
+            </div>
+            <div class="progress" id="revProgress"><i id="revBar"></i></div>
+            <p class="note" id="revNote">Open the review to see each move.</p>
+            <div class="revList" id="revList"></div>
+          </div>
         </div>
-        <div class="revCounts" id="revCounts"></div>
-        <div class="progress"><i id="revBar"></i></div>
-        <p class="note" id="revNote">Open the review to see each move.</p>
-        <div class="revList" id="revList"></div>
       </div>
     </div>
 
@@ -7848,6 +8063,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           var area = document.querySelector(".boardArea");
           var col = document.querySelector(".boardCol");
           if (!area || !col) return;
+          if (!$("review").hidden) return;
           var cs = getComputedStyle(area);
           var innerW = area.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
           var innerH = area.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
@@ -8959,86 +9175,169 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             sum += 100 * Math.exp(-loss / 30);
             n++;
           }
-          return n ? Math.round(sum / n) : null;
+          return n ? sum / n : null;
         }
 
         var reviewRun = 0;
+        var CLASS_COLOR = {
+          brilliant: "#26c2a3",
+          great: "#5c8bb0",
+          best: "#81b64c",
+          excellent: "#96bc4b",
+          good: "#96af8b",
+          book: "#a88865",
+          inaccuracy: "#f7c631",
+          mistake: "#ffa459",
+          miss: "#ff7769",
+          blunder: "#fa412d",
+          forced: "#8b8987",
+        };
+        var REV_BAD = { blunder: 1, mistake: 1, miss: 1 };
+        var REV_WARN = { inaccuracy: 1 };
+
+        function playerCounts(color) {
+          var out = {};
+          var total = 0;
+          for (var i = 1; i < timeline.length; i++) {
+            var e = timeline[i];
+            if (e.color !== color) continue;
+            total++;
+            if (e.cls) out[e.cls] = (out[e.cls] || 0) + 1;
+          }
+          return { counts: out, total: total };
+        }
+
+        function paintRevCard(color, acc) {
+          var key = color === "w" ? "W" : "B";
+          var pct = $("revAcc" + key);
+          if (!pct) return;
+          pct.textContent = acc == null ? "–" : acc.toFixed(1) + "%";
+          var info = playerCounts(color);
+          var meter = $("revMeter" + key);
+          var chips = $("revChips" + key);
+          meter.textContent = "";
+          chips.textContent = "";
+          var classified = 0;
+          for (var o = 0; o < CLASS_ORDER.length; o++) classified += info.counts[CLASS_ORDER[o]] || 0;
+          for (var j = 0; j < CLASS_ORDER.length; j++) {
+            var name = CLASS_ORDER[j];
+            var n = info.counts[name] || 0;
+            if (!n) continue;
+            var seg = document.createElement("i");
+            seg.style.width = (classified ? (n / classified) * 100 : 0) + "%";
+            seg.style.background = CLASS_COLOR[name] || "#888";
+            seg.title = CLASS_LABEL[name] + ": " + n;
+            meter.appendChild(seg);
+            var chip = document.createElement("span");
+            chip.className = "revChip";
+            chip.title = CLASS_LABEL[name];
+            chip.innerHTML = iconSvg(name) + "<span>" + n + "</span>";
+            chips.appendChild(chip);
+          }
+          if (!classified) {
+            var wait = document.createElement("span");
+            wait.className = "revChip";
+            wait.style.fontWeight = "500";
+            wait.style.color = "#8d8780";
+            wait.textContent = info.total ? "Analyzing…" : "No moves";
+            chips.appendChild(wait);
+          }
+        }
 
         function renderReview() {
           var list = $("revList");
           list.textContent = "";
-          var aw = accuracyFor("w");
-          var ab = accuracyFor("b");
-          $("revAccW").textContent = aw == null ? "–" : aw + "%";
-          $("revAccB").textContent = ab == null ? "–" : ab + "%";
-          var counts = {};
-          for (var c = 1; c < timeline.length; c++) {
-            if (timeline[c].cls) counts[timeline[c].cls] = (counts[timeline[c].cls] || 0) + 1;
+          paintRevCard("w", accuracyFor("w"));
+          paintRevCard("b", accuracyFor("b"));
+          var last = timeline.length - 1;
+          var label = "Start";
+          if (cursor > 0 && timeline[cursor]) {
+            label = Math.floor((cursor - 1) / 2) + 1 + (cursor % 2 ? "." : "…") + " " + timeline[cursor].san;
           }
-          var box = $("revCounts");
-          box.textContent = "";
-          for (var o = 0; o < CLASS_ORDER.length; o++) {
-            var key = CLASS_ORDER[o];
-            if (!counts[key]) continue;
-            var chip = document.createElement("span");
-            chip.className = "revCount";
-            chip.innerHTML = iconSvg(key) + "<span>" + counts[key] + "</span>";
-            box.appendChild(chip);
-          }
-          if (timeline.length < 2) {
+          $("revNavText").textContent = label;
+          $("revFirst").disabled = cursor <= 0;
+          $("revPrev").disabled = cursor <= 0;
+          $("revNext").disabled = cursor >= last;
+          $("revLast").disabled = cursor >= last;
+          if (last < 1) {
             var empty = document.createElement("div");
             empty.className = "revEmpty";
             empty.textContent = "No moves to review yet.";
             list.appendChild(empty);
             return;
           }
-          for (var i = 1; i < timeline.length; i++) {
-            var ent = timeline[i];
+          for (var i = 1; i < timeline.length; i += 2) {
             var row = document.createElement("div");
-            row.className = "revRow" + (i === cursor ? " cur" : "");
-            row.setAttribute("data-ply", String(i));
+            row.className = "revRow";
             var num = document.createElement("span");
-            num.className = "revLoss";
-            num.textContent = i % 2 ? i / 2 + 0.5 + "." : "";
-            var san = document.createElement("span");
-            san.className = "revSan";
-            san.textContent = ent.san;
-            var lab = document.createElement("span");
-            lab.className = "revLoss";
-            lab.style.textAlign = "left";
-            lab.textContent = ent.cls ? CLASS_LABEL[ent.cls] : "…";
-            var ic = document.createElement("span");
-            ic.className = "revIc";
-            if (ent.cls) ic.innerHTML = iconSvg(ent.cls);
-            var loss = document.createElement("span");
-            loss.className = "revLoss";
-            loss.textContent = ent.loss == null || ent.loss === 0 ? "" : ent.loss >= 100 ? "mate" : "−" + ent.loss + "%";
+            num.className = "revNum";
+            num.textContent = (i + 1) / 2 + ".";
             row.appendChild(num);
-            row.appendChild(san);
-            row.appendChild(lab);
-            row.appendChild(ic);
-            row.appendChild(loss);
+            for (var k = i; k <= i + 1 && k < timeline.length; k++) {
+              var ent = timeline[k];
+              var cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "revPly";
+              cell.setAttribute("data-ply", String(k));
+              if (ent.cls && REV_BAD[ent.cls]) cell.classList.add("bad");
+              else if (ent.cls && REV_WARN[ent.cls]) cell.classList.add("warn");
+              if (k === cursor) cell.classList.add("cur");
+              if (ent.cls) cell.title = CLASS_LABEL[ent.cls];
+              var ic = document.createElement("span");
+              ic.className = "ic";
+              if (ent.cls) ic.innerHTML = iconSvg(ent.cls);
+              var san = document.createElement("span");
+              san.className = "san";
+              san.textContent = ent.san;
+              cell.appendChild(ic);
+              cell.appendChild(san);
+              row.appendChild(cell);
+            }
+            if (i + 1 >= timeline.length) {
+              var blank = document.createElement("span");
+              blank.className = "revPly empty";
+              row.appendChild(blank);
+            }
             list.appendChild(row);
+          }
+          // Scroll only the move list, so the board stays in view.
+          var cur = list.querySelector(".revPly.cur");
+          if (cur) {
+            var cr = cur.getBoundingClientRect();
+            var lr = list.getBoundingClientRect();
+            if (cr.top < lr.top) list.scrollTop += cr.top - lr.top - 4;
+            else if (cr.bottom > lr.bottom) list.scrollTop += cr.bottom - lr.bottom + 4;
           }
         }
 
         function analyseAll() {
           var run = ++reviewRun;
           var n = timeline.length;
+          var prog = $("revProgress");
           if (n < 2) {
-            $("revBar").style.width = "100%";
+            prog.hidden = true;
             $("revNote").textContent = "No moves to review yet.";
             renderReview();
             return;
           }
+          prog.hidden = false;
+          $("revBar").style.width = "0%";
           var i = 0;
-          $("revNote").textContent = "Checking the position before move 1…";
+          $("revNote").textContent = "Analyzing the opening…";
           function next() {
             if (run !== reviewRun) return;
             if (i >= n) {
               $("revBar").style.width = "100%";
-              $("revNote").textContent = "Review ready. Tap a move to see it on the board.";
+              prog.hidden = true;
+              var missing = 0;
+              for (var q = 1; q < n; q++) if (!timeline[q].cls) missing++;
+              $("revNote").textContent = missing
+                ? "Review ready. Some moves could not be scored."
+                : "Review ready. Tap a move or use the arrows.";
               renderReview();
+              updateMoves();
+              updateEvalBar();
+              if (cursor && timeline[cursor] && timeline[cursor].cls) showClass(cursor);
               return;
             }
             var ent = timeline[i];
@@ -9047,7 +9346,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
               if (i >= 1) classifyNow(i);
               i++;
               $("revBar").style.width = Math.round((i / n) * 100) + "%";
-              if (i < n) $("revNote").textContent = "Checking move " + Math.min(i, n - 1) + " of " + (n - 1) + "…";
+              if (i < n) $("revNote").textContent = "Analyzing move " + Math.min(i, n - 1) + " of " + (n - 1) + "…";
               if (i % 2 === 0) renderReview();
               next();
             });
@@ -9055,13 +9354,65 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           next();
         }
 
+        // The board moves into the review screen while it is open, so the
+        // player can step through the moves and watch the pieces move.
+        function setBoardInReview(on) {
+          var slot = $("revBoardSlot");
+          // The board is in the review screen while it is open and in #app
+          // while it is closed, so look in both places.
+          var area = document.querySelector(".boardArea");
+          if (on && area && slot) {
+            slot.appendChild(area);
+            boardFitW = -1;
+          } else if (!on && area) {
+            $("app").insertBefore(area, $("hero"));
+            var col = area.querySelector(".boardCol");
+            if (col) col.style.width = "";
+            boardFitW = -1;
+          }
+        }
+
         function openReview() {
           closeMenu();
           $("review").hidden = false;
+          $("review").scrollTop = 0;
+          setBoardInReview(true);
           renderReview();
           $("revNote").textContent = "Accuracy is an estimate from the engine score loss.";
-          $("revBar").style.width = "0%";
           analyseAll();
+          setTimeout(function () {
+            if ($("review").hidden) return;
+            boardFitW = -1;
+            ground.redrawAll();
+            paintFires();
+            paintShrine();
+            if (cursor && timeline[cursor] && timeline[cursor].cls) showClass(cursor);
+            else hideClass();
+          }, 60);
+        }
+
+        function closeReview() {
+          reviewRun++;
+          $("review").hidden = true;
+          hideClass();
+          setBoardInReview(false);
+          setTimeout(function () {
+            if (!$("review").hidden) return;
+            boardFitW = -1;
+            fitBoard();
+            ground.redrawAll();
+            paintFires();
+            paintShrine();
+            if (cursor && timeline[cursor] && timeline[cursor].cls) showClass(cursor);
+          }, 40);
+        }
+
+        function reviewGo(ply) {
+          var last = timeline.length - 1;
+          if (ply < 0) ply = 0;
+          if (ply > last) ply = last;
+          if (ply !== cursor) jumpTo(ply);
+          renderReview();
         }
 
         // ---------- custom position editor ----------
@@ -9278,6 +9629,11 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           $("pBotDot").className = "dot" + (bot === "b" ? " b" : "");
           $("pTopSide").textContent = top === "w" ? "White" : "Black";
           $("pBotSide").textContent = bot === "w" ? "White" : "Black";
+          // Captured material, like the "+3" next to a name on chess.com.
+          var fen = game.fen();
+          var diff = materialOf(fen, "w") - materialOf(fen, "b");
+          $("pTopMat").textContent = diff && (diff > 0) === (top === "w") ? "+" + Math.abs(diff) : "";
+          $("pBotMat").textContent = diff && (diff > 0) === (bot === "w") ? "+" + Math.abs(diff) : "";
           paintClocks();
         }
 
@@ -9426,7 +9782,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           ground.set({ orientation: boardOrientation() });
           $("over").hidden = true;
           $("promo").hidden = true;
-          $("review").hidden = true;
+          if (!$("review").hidden) closeReview();
           $("editor").hidden = true;
           closeMenu();
           refresh();
@@ -9987,7 +10343,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           heroColorShown = null;
           $("over").hidden = true;
           $("promo").hidden = true;
-          $("review").hidden = true;
+          if (!$("review").hidden) closeReview();
           $("editor").hidden = true;
           $("share").hidden = true;
           $("rematch").hidden = true;
@@ -10645,19 +11001,48 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         $("creditsBack").onclick = function () {
           setHomeScreen("homeMain");
         };
-        $("revClose").onclick = function () {
-          reviewRun++;
-          $("review").hidden = true;
+        $("revClose").onclick = closeReview;
+        $("revFirst").onclick = function () {
+          reviewGo(0);
+        };
+        $("revPrev").onclick = function () {
+          reviewGo(cursor - 1);
+        };
+        $("revNext").onclick = function () {
+          reviewGo(cursor + 1);
+        };
+        $("revLast").onclick = function () {
+          reviewGo(timeline.length - 1);
         };
         $("revList").onclick = function (e) {
           var t = e.target;
           while (t && t !== this && !(t.getAttribute && t.getAttribute("data-ply"))) t = t.parentNode;
           var ply = t && t.getAttribute ? t.getAttribute("data-ply") : null;
           if (!ply) return;
-          reviewRun++;
-          $("review").hidden = true;
-          jumpTo(parseInt(ply, 10));
+          reviewGo(parseInt(ply, 10));
         };
+        // Arrow keys step through the review, like on chess.com.
+        document.addEventListener("keydown", function (e) {
+          if ($("review").hidden) return;
+          var tag = e.target && e.target.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            reviewGo(cursor - 1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            reviewGo(cursor + 1);
+          } else if (e.key === "Home" || e.key === "ArrowUp") {
+            e.preventDefault();
+            reviewGo(0);
+          } else if (e.key === "End" || e.key === "ArrowDown") {
+            e.preventDefault();
+            reviewGo(timeline.length - 1);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            closeReview();
+          }
+        });
 
         // Editor buttons.
         $("edClose").onclick = function () {
@@ -10699,7 +11084,9 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         $("btnRedo").onclick = redoMove;
         $("moves").onclick = function (e) {
           var t = e.target;
-          var ply = t && t.getAttribute && t.getAttribute("data-ply");
+          // The tap can land on the small move-quality icon inside the move.
+          while (t && t !== this && !(t.getAttribute && t.getAttribute("data-ply"))) t = t.parentNode;
+          var ply = t && t.getAttribute ? t.getAttribute("data-ply") : null;
           if (ply) jumpTo(parseInt(ply, 10));
         };
         // A tap on a square picks the blast centre while a skill is armed.
