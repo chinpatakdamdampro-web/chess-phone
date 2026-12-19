@@ -1925,6 +1925,23 @@ coords.squares:nth-of-type(even) :nth-child(even) {
       .revRight {
         min-width: 0;
       }
+      .revGraph {
+        margin: 2px 0 8px;
+        border: 1px solid #3a3733;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #191715;
+        line-height: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .revGraph svg {
+        display: block;
+        width: 100%;
+      }
+      .revGraph:empty {
+        display: none;
+      }
       @media (min-width: 800px) {
         .revGrid {
           grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
@@ -2740,6 +2757,10 @@ coords.squares:nth-of-type(even) :nth-child(even) {
         background: #24101a;
         border-color: #5c2b3e;
       }
+      html.blossom .revGraph {
+        border-color: #6b3449;
+        background: #24101a;
+      }
       html.blossom .progress i {
         background: linear-gradient(90deg, #f7a8c4, #e06b96);
       }
@@ -3452,6 +3473,7 @@ coords.squares:nth-of-type(even) :nth-child(even) {
               </div>
             </div>
             <div class="progress" id="revProgress"><i id="revBar"></i></div>
+            <div class="revGraph" id="revGraph" title="Win chance through the game. Tap to jump."></div>
             <p class="note" id="revNote">Open the review to see each move.</p>
             <div class="revList" id="revList"></div>
           </div>
@@ -6066,6 +6088,9 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         ];
         var clock = { w: 0, b: 0, inc: 0, last: 0, timer: null, active: false };
         var flagged = false;
+        // How the game ended (checkmate, draw or time out), so stepping back
+        // and forward through the moves keeps the result on the last ply.
+        var resultInfo = null;
 
         function tcInfo() {
           for (var i = 0; i < TC.length; i++) if (TC[i].id === S.tc) return TC[i];
@@ -6139,6 +6164,13 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           $("overScore").textContent = side === "w" ? "0 \u2013 1" : "1 \u2013 0";
           $("overTitle").textContent = "Time out";
           $("overText").textContent = winner + " wins on time";
+          resultInfo = {
+            icon: "\u23f1",
+            score: $("overScore").textContent,
+            title: "Time out",
+            text: $("overText").textContent,
+            flagged: true,
+          };
           $("over").hidden = false;
           if (cursor === timeline.length - 1) {
             SFX.play(S.mode === "friend" || side !== S.side ? "win" : "lose");
@@ -6529,6 +6561,22 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           over = false;
           overShown = false;
           $("over").hidden = true;
+          // Going back to the last move of a finished game brings its result
+          // back, without a new sound and without a new reward.
+          if (i === timeline.length - 1 && resultInfo) {
+            over = true;
+            overShown = true;
+            flagged = !!resultInfo.flagged;
+            $("overIcon").textContent = resultInfo.icon;
+            $("overScore").textContent = resultInfo.score;
+            $("overTitle").textContent = resultInfo.title;
+            $("overText").textContent = resultInfo.text;
+            $("over").hidden = false;
+            if (flagged && clock.timer) {
+              clearInterval(clock.timer);
+              clock.timer = null;
+            }
+          }
           $("promo").hidden = true;
           refresh();
           if (timeline[i] && timeline[i].cls) showClass(i);
@@ -8680,14 +8728,14 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         };
         var CLASS_LABEL = {
           brilliant: "Brilliant",
-          great: "Great find",
+          great: "Great move",
           best: "Best move",
           excellent: "Excellent",
           good: "Good",
           book: "Book",
           inaccuracy: "Inaccuracy",
           mistake: "Mistake",
-          miss: "Missed win",
+          miss: "Miss",
           blunder: "Blunder",
           forced: "Forced",
         };
@@ -8702,34 +8750,87 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           "mistake",
           "miss",
           "blunder",
-          "forced",
         ];
+        // Opening moves that a review marks as "Book". They follow the main
+        // lines of the common openings, up to move eight.
         var BOOK = [
+          // 1.e4 e5
           "e4 e5 Nf3 Nc6 Bb5 a6",
-          "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O",
           "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+          "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O",
           "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4",
-          "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6",
+          "e4 e5 Nf3 Nc6 Bb5 Nf6",
           "e4 e5 Nf3 Nc6 Bc4 Bc5",
+          "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6",
+          "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4",
+          "e4 e5 Nf3 Nc6 Bc4 Nf6",
+          "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5",
+          "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5",
           "e4 e5 Nf3 Nc6 d4 exd4",
+          "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5",
+          "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6",
           "e4 e5 Nf3 Nf6",
-          "e4 c5 Nf3 d6 d4 cxd4",
+          "e4 e5 Nf3 Nf6 Nxe5 d6",
+          "e4 e5 Nf3 d6",
+          "e4 e5 Nf3 d6 d4 Nf6",
+          "e4 e5 Nc3 Nf6",
+          "e4 e5 Bc4 Nf6",
+          "e4 e5 f4 exf4",
+          // 1.e4 c5, c6, e6, d5, d6, g6, Nf6
+          "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+          "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+          "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4",
+          "e4 c5 Nf3 Nc6 Bb5",
+          "e4 c5 Nf3 e6 d4 cxd4 Nxd4",
+          "e4 c5 c3 d5 exd5 Qxd5",
+          "e4 c5 c3 Nf6 e5 Nd5",
+          "e4 c5 Nc3 Nc6",
           "e4 c6 d4 d5",
+          "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+          "e4 c6 d4 d5 exd5 cxd5",
           "e4 e6 d4 d5",
+          "e4 e6 d4 d5 Nc3 Nf6",
+          "e4 e6 d4 d5 exd5 exd5",
+          "e4 e6 d4 d5 Nd2 Nf6",
           "e4 d5 exd5 Qxd5",
-          "d4 d5 c4 e6 Nc3 Nf6",
-          "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6",
-          "d4 d5 c4 e6",
-          "d4 d5 Nf3 Nf6",
-          "d4 Nf6 c4 g6",
-          "c4 e5 Nc3 Nf6",
+          "e4 d5 exd5 Qxd5 Nc3 Qa5",
+          "e4 d6 d4 Nf6 Nc3 g6",
+          "e4 g6 d4 Bg7 Nc3 d6",
+          "e4 Nf6 e5 Nd5 d4 d6",
+          // 1.d4
+          "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7",
+          "d4 d5 c4 e6 Nf3 Nf6 Nc3 Be7",
+          "d4 d5 c4 e6 Nc3 Nf6 Nf3 c5",
+          "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6",
+          "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+          "d4 d5 c4 c6 cxd5 cxd5",
+          "d4 d5 Nf3 Nf6 Bf4 e6 e3 c5",
+          "d4 d5 Nf3 Nf6 e3 e6",
+          "d4 d5 Nc3 Nf6 Bf4",
+          "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+          "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5",
+          "d4 Nf6 c4 e6 Nc3 Bb4",
+          "d4 Nf6 c4 e6 Nf3 b6",
+          "d4 Nf6 c4 c5 d5 e6",
+          "d4 Nf6 c4 e6 g3 d5",
+          "d4 f5 g3 Nf6 Bg2 e6",
+          "d4 e6 c4 Nf6",
+          // 1.c4, 1.Nf3
+          "c4 e5 Nc3 Nf6 g3 d5",
+          "c4 c5 Nf3 Nf6",
+          "c4 Nf6 Nc3 e6",
+          "c4 e6 Nc3 d5",
+          "Nf3 d5 c4 e6",
+          "Nf3 Nf6 c4 e6",
           "Nf3 d5 g3 Nf6",
+          "Nf3 Nf6 g3 g6",
         ];
+
         var evalCache = {};
         var evQueue = [];
         var evPending = {};
-        var evWorker = null;
-        var evBusy = false;
+        var evPool = [];
+        var evDead = false;
         var evalAsked = "";
         var lastEvalPct = 50;
 
@@ -8773,72 +8874,112 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           return sum;
         }
 
-        // One quiet engine for analysis. It is separate from the engine that
-        // plays, so a review can run while a game goes on.
-        function evalStart() {
-          if (evWorker) return true;
+        // Two quiet engines for analysis. They are separate from the engine
+        // that plays, so a review can run while a game goes on, and two of
+        // them cut the wait for a full game in half.
+        var EV_WORKERS = 2;
+        var EV_LIVE_MOVETIME = 800; // a quick score for the eval bar and hints
+        var EV_DEEP_MOVETIME = 9000; // time cap for a fixed-depth review search
+        var EV_DEEP_TIMEOUT = 12000; // a stuck review search is dropped here
+        var EV_LIVE_TIMEOUT = 6000;
+
+        function evMakeWorker() {
           var src = $("engineSrc").textContent;
+          var w;
           try {
-            evWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+            w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
           } catch (e) {
-            evWorker = null;
-            return false;
+            return null;
           }
-          var me = evWorker;
-          evWorker.onmessage = function (e) {
-            // A replaced engine must not answer for the new one.
-            if (evWorker !== me) return;
-            var line = typeof e.data === "string" ? e.data : (e.data && e.data.data) || "";
-            var job = evQueue[0];
-            if (!job) return;
-            if (line.indexOf("info ") === 0) {
-              var sc = /score (cp|mate) (-?\d+)/.exec(line);
-              var dp = /\bdepth (\d+)/.exec(line);
-              if (dp) job.depth = parseInt(dp[1], 10);
-              var pv = / pv (\S+)/.exec(line);
-              if (pv) job.best = pv[1];
-              if (sc) {
-                job.scored = true;
-                if (sc[1] === "cp") {
-                  job.cp = parseInt(sc[2], 10);
-                  job.mate = null;
-                } else {
-                  job.mate = parseInt(sc[2], 10);
-                  job.cp = job.mate > 0 ? 10000 - job.mate * 10 : -10000 - job.mate * 10;
-                }
-              }
-            } else if (line.indexOf("bestmove") === 0) {
-              var bm = (line.split(/\s+/)[1] || "").trim();
-              clearTimeout(evTimer);
-              evQueue.shift();
-              evBusy = false;
-              finishEval(job, bm);
-              pumpEval();
-            }
+          w._job = null;
+          w._timer = null;
+          w.onmessage = function (e) {
+            evOnLine(w, e);
           };
-          evWorker.onerror = function () {
-            var jobs = evQueue;
-            evWorker = null;
-            evBusy = false;
-            evQueue = [];
-            evPending = {};
-            for (var j = 0; j < jobs.length; j++) {
-              for (var k = 0; k < jobs[j].cbs.length; k++) {
-                try {
-                  jobs[j].cbs[k](null);
-                } catch (e) {}
-              }
-            }
+          w.onerror = function () {
+            evDropWorker(w);
           };
-          evWorker.postMessage("uci");
-          evWorker.postMessage("setoption name MultiPV value 1");
-          evWorker.postMessage("setoption name Skill Level value 20");
-          evWorker.postMessage("setoption name Hash value 16");
-          evWorker.postMessage("isready");
-          return true;
+          w.postMessage("uci");
+          // Two lines: the best move and the second best. The gap between
+          // them is what makes a move a "Great move" or the only move.
+          w.postMessage("setoption name MultiPV value 2");
+          w.postMessage("setoption name Skill Level value 20");
+          w.postMessage("setoption name Hash value 32");
+          w.postMessage("isready");
+          return w;
         }
 
-        function finishEval(job, best) {
+        function evalStart() {
+          if (evDead) return evPool.length > 0;
+          while (evPool.length < EV_WORKERS) {
+            var w = evMakeWorker();
+            if (!w) {
+              evDead = true;
+              break;
+            }
+            evPool.push(w);
+          }
+          return evPool.length > 0;
+        }
+
+        function evDropWorker(w) {
+          var job = w._job;
+          w._job = null;
+          clearTimeout(w._timer);
+          w._timer = null;
+          var idx = evPool.indexOf(w);
+          if (idx >= 0) evPool.splice(idx, 1);
+          if (job) finishEval(job, "", true);
+          pumpEval();
+        }
+
+        // A line that says "lowerbound" or "upperbound" is not a real score:
+        // it only says the true score is above or below the number.
+        function evOnLine(w, e) {
+          if (evPool.indexOf(w) < 0) return;
+          var job = w._job;
+          if (!job) return;
+          var line = typeof e.data === "string" ? e.data : (e.data && e.data.data) || "";
+          if (line.indexOf("info ") === 0) {
+            if (/\b(lowerbound|upperbound)\b/.test(line)) return;
+            var sc = /score (cp|mate) (-?\d+)/.exec(line);
+            var dp = /\bdepth (\d+)/.exec(line);
+            var mp = /\bmultipv (\d+)/.exec(line);
+            var pv = / pv (\S+)/.exec(line);
+            var idx = mp ? parseInt(mp[1], 10) : 1;
+            var d = dp ? parseInt(dp[1], 10) : 0;
+            if (d > job.depth) job.depth = d;
+            var L = job.lines[idx];
+            if (!L) L = job.lines[idx] = { cp: 0, mate: null, depth: 0, first: "", scored: false };
+            if (sc && d >= L.depth) {
+              L.depth = d;
+              L.scored = true;
+              if (sc[1] === "cp") {
+                L.cp = parseInt(sc[2], 10);
+                L.mate = null;
+              } else {
+                L.mate = parseInt(sc[2], 10);
+                L.cp = L.mate > 0 ? 10000 - L.mate * 10 : -10000 - L.mate * 10;
+              }
+              if (idx === 1) {
+                job.scored = true;
+                job.cp = L.cp;
+                job.mate = L.mate;
+              }
+            }
+            if (pv && d >= L.depth) L.first = pv[1];
+          } else if (line.indexOf("bestmove") === 0) {
+            var bm = (line.split(/\s+/)[1] || "").trim();
+            if (bm === "(none)" || bm === "0000" || bm === "none") bm = "";
+            clearTimeout(w._timer);
+            w._timer = null;
+            w._job = null;
+            finishEval(job, bm);
+            pumpEval();
+          }
+        }
+
+        function finishEval(job, best, partial) {
           delete evPending[job.key];
           if (!job.scored) {
             // No score means no result. Do not save it, so a new try can work.
@@ -8850,14 +8991,31 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             return;
           }
           var turn = job.fen.split(" ")[1];
-          var cp = typeof job.cp === "number" ? job.cp : 0;
-          var mate = typeof job.mate === "number" ? job.mate : null;
-          if (turn === "b") {
-            cp = -cp;
-            if (mate !== null) mate = -mate;
+          function norm(cp, mate) {
+            if (turn === "b") {
+              cp = -cp;
+              if (mate !== null) mate = -mate;
+            }
+            return { cp: Math.max(-15000, Math.min(15000, cp)), mate: mate };
           }
-          var rec = { cp: Math.max(-15000, Math.min(15000, cp)), mate: mate, best: best, depth: job.depth || 0 };
-          evalCache[job.key] = rec;
+          var a = norm(job.cp, job.mate);
+          var rec = {
+            cp: a.cp,
+            mate: a.mate,
+            best: best || (job.lines[1] ? job.lines[1].first : ""),
+            depth: job.depth || 0,
+            alt: null,
+          };
+          var L2 = job.lines[2];
+          if (L2 && L2.scored) {
+            var b = norm(L2.cp, L2.mate);
+            rec.alt = { cp: b.cp, mate: b.mate, move: L2.first || "" };
+          }
+          if (partial) rec.partial = true;
+          var old = evalCache[job.key];
+          // Never replace a deeper score with a shallower one.
+          if (old && old.depth > rec.depth) rec = old;
+          else evalCache[job.key] = rec;
           for (var i = 0; i < job.cbs.length; i++) {
             try {
               job.cbs[i](rec);
@@ -8865,9 +9023,37 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           }
         }
 
-        function requestEval(fen, cb) {
+        // A finished position has no search. Give it the score a search would
+        // give, so the last move of a game can still be labelled and counted.
+        function terminalEval(fen) {
+          var c;
+          try {
+            c = new Chess(fen);
+          } catch (e) {
+            return null;
+          }
+          if (c.in_checkmate()) {
+            var t = c.turn();
+            return { cp: t === "w" ? -12000 : 12000, mate: t === "w" ? -1 : 1, best: "", depth: 999, alt: null, terminal: true };
+          }
+          if (c.in_stalemate() || c.insufficient_material()) {
+            return { cp: 0, mate: null, best: "", depth: 999, alt: null, terminal: true };
+          }
+          return null;
+        }
+
+        // minDepth asks for a search to that fixed depth (review and labels).
+        // Without it the search is quick, for the eval bar and hints.
+        function requestEval(fen, cb, minDepth) {
           var key = keyOf(fen);
-          if (evalCache[key]) {
+          var have = evalCache[key];
+          if (have && (!minDepth || have.depth >= minDepth)) {
+            if (cb) setTimeout(function () { cb(have); }, 0);
+            return;
+          }
+          var fin = terminalEval(fen);
+          if (fin) {
+            if (!have || have.depth < fin.depth) evalCache[key] = fin;
             if (cb) setTimeout(function () { cb(evalCache[key]); }, 0);
             return;
           }
@@ -8876,83 +9062,172 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             return;
           }
           if (evPending[key]) {
-            if (cb) evPending[key].cbs.push(cb);
+            var pj = evPending[key];
+            if (cb) pj.cbs.push(cb);
+            if (minDepth && minDepth > pj.minDepth) pj.minDepth = minDepth;
             return;
           }
-          var job = { fen: fen, key: key, cb: cb, cbs: cb ? [cb] : [], cp: 0, mate: null, depth: 0, best: "", scored: false };
+          var job = {
+            fen: fen,
+            key: key,
+            cbs: cb ? [cb] : [],
+            cp: 0,
+            mate: null,
+            depth: 0,
+            best: "",
+            scored: false,
+            lines: {},
+            minDepth: minDepth || 0,
+          };
           evPending[key] = job;
           evQueue.push(job);
           pumpEval();
         }
 
-        var evTimer = null;
-        // A stuck search is dropped by replacing the analysis engine. One
-        // search answers one position, so a score can never land on the wrong
-        // move (the old code sometimes did, which broke the icons and review).
-        function pumpEval() {
-          if (evBusy || !evWorker || !evQueue.length) return;
-          evBusy = true;
-          var job = evQueue[0];
-          evWorker.postMessage("position fen " + engineFen(job.fen));
-          evWorker.postMessage("go depth 16 movetime 1100");
-          clearTimeout(evTimer);
-          evTimer = setTimeout(function () {
-            if (!evBusy || evQueue[0] !== job) return;
+        // Get a review-quality score. A quick score that is too shallow is
+        // searched again, so the labels do not come from a noisy number.
+        function evalDeep(fen, depth, cb, tries) {
+          requestEval(fen, function (rec) {
+            if (rec && !rec.terminal && !rec.partial && rec.depth < depth && (tries || 0) < 2) {
+              evalDeep(fen, depth, cb, (tries || 0) + 1);
+              return;
+            }
+            cb(rec);
+          }, depth);
+        }
+
+        function startEvalJob(w, job) {
+          var deep = job.minDepth > 0;
+          w._job = job;
+          job.lines = {};
+          job.depth = 0;
+          job.scored = false;
+          job.cp = 0;
+          job.mate = null;
+          w.postMessage("position fen " + engineFen(job.fen));
+          if (deep) w.postMessage("go depth " + job.minDepth + " movetime " + EV_DEEP_MOVETIME);
+          else w.postMessage("go depth 18 movetime " + EV_LIVE_MOVETIME);
+          clearTimeout(w._timer);
+          w._timer = setTimeout(function () {
+            if (w._job !== job) return;
+            w._job = null;
+            w._timer = null;
             try {
-              evWorker.terminate();
+              w.terminate();
             } catch (e) {}
-            evWorker = null;
-            evBusy = false;
-            evQueue.shift();
-            finishEval(job, job.best || "");
-            if (evQueue.length) evalStart();
+            var idx = evPool.indexOf(w);
+            if (idx >= 0) evPool.splice(idx, 1);
+            finishEval(job, (job.lines[1] && job.lines[1].first) || "", true);
             pumpEval();
-          }, 8000);
+          }, deep ? EV_DEEP_TIMEOUT : EV_LIVE_TIMEOUT);
+        }
+
+        // A stuck search is dropped by replacing its engine. One search
+        // answers one position, so a score can never land on the wrong move.
+        function pumpEval() {
+          if (!evQueue.length) return;
+          evalStart();
+          while (evQueue.length) {
+            var w = null;
+            for (var i = 0; i < evPool.length; i++) {
+              if (!evPool[i]._job) {
+                w = evPool[i];
+                break;
+              }
+            }
+            if (!w) return;
+            startEvalJob(w, evQueue.shift());
+          }
         }
 
         function isBook(ply) {
-          if (ply > 12) return false;
+          if (ply < 1 || ply > 16) return false;
           var line = [];
           for (var i = 1; i <= ply; i++) line.push(timeline[i].san);
           var text = line.join(" ");
           for (var b = 0; b < BOOK.length; b++) {
-            var book = BOOK[b].split(" ").slice(0, ply).join(" ");
-            if (book === text && ply <= BOOK[b].split(" ").length) return true;
+            var arr = BOOK[b].split(" ");
+            if (ply > arr.length) continue;
+            if (arr.slice(0, ply).join(" ") === text) return true;
           }
           return false;
         }
 
-        function lossFor(ply) {
-          var e0 = evalCache[keyOf(timeline[ply - 1].fen)];
-          var e1 = evalCache[keyOf(timeline[ply].fen)];
-          if (!e0 || !e1) return null;
-          var m = timeline[ply];
-          var d = m.color === "w" ? e0.cp - e1.cp : e1.cp - e0.cp;
-          return Math.max(0, Math.round(d));
-        }
-
         // Win chance from a centipawn score (the well-known Lichess curve).
-        // A label is based on how much win chance a move gave away, not on
-        // raw points, so a level position does not throw "inaccuracy" at
-        // every quiet move the way the old fixed-point cut-offs did.
+        // The score in the cache is always from White's side, and a mate is a
+        // full win or a full loss.
         function winPercent(cp) {
           var c = Math.max(-2000, Math.min(2000, cp || 0));
           return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
         }
-
-        function winLossFor(ply) {
-          var e0 = evalCache[keyOf(timeline[ply - 1].fen)];
-          var e1 = evalCache[keyOf(timeline[ply].fen)];
-          if (!e0 || !e1) return null;
-          var m = timeline[ply];
-          var before = m.color === "w" ? e0.cp : -e0.cp;
-          var after = m.color === "w" ? e1.cp : -e1.cp;
-          return Math.max(0, Math.round(winPercent(before) - winPercent(after)));
+        function winFor(rec, color) {
+          if (!rec) return null;
+          var cp = rec.mate !== null && rec.mate !== undefined ? (rec.mate > 0 ? 12000 : -12000) : rec.cp;
+          var w = winPercent(cp);
+          return color === "w" ? w : 100 - w;
+        }
+        function sameUci(a, b) {
+          if (!a || !b || a.length < 4 || b.length < 4) return false;
+          if (a.slice(0, 4) !== b.slice(0, 4)) return false;
+          return a.length === 4 || b.length === 4 || a.charAt(4) === b.charAt(4);
+        }
+        function playedUci(m) {
+          return m.from + m.to + (m.promotion || "");
         }
 
+        // Win chance the move gave away, for the side that moved. A move the
+        // engine likes best costs nothing, even if two searches disagree by a
+        // few points.
+        function lossFor(ply) {
+          var m = timeline[ply];
+          if (!m || ply < 1) return null;
+          var before = timeline[ply - 1].fen;
+          var e0 = evalCache[keyOf(before)];
+          var e1 = evalCache[keyOf(m.fen)];
+          if (e0 && sameUci(e0.best || "", playedUci(m))) return 0;
+          if (!e0 || !e1) return null;
+          var b = winFor(e0, m.color);
+          var a = winFor(e1, m.color);
+          if (b == null || a == null) return null;
+          return Math.max(0, b - a);
+        }
+
+        // A real piece left where the other side can take it (not a pawn).
+        function isSacrifice(beforeFen, m) {
+          var c;
+          try {
+            c = new Chess(beforeFen);
+          } catch (e) {
+            return false;
+          }
+          var p = c.get(m.from);
+          if (!p) return false;
+          if ((VALUES[p.type] || 0) < 3) return false;
+          var after;
+          try {
+            after = new Chess(m.fen);
+          } catch (e) {
+            return false;
+          }
+          var moves = [];
+          try {
+            moves = after.moves({ verbose: true });
+          } catch (e) {
+            return false;
+          }
+          for (var i = 0; i < moves.length; i++) {
+            if (moves[i].to === m.to && moves[i].captured) return true;
+          }
+          return false;
+        }
+
+        // Labels in the Chess.com style. The loss is in win-chance points
+        // for the side that moved: Best is the engine's top move, Excellent
+        // is under 2, Good under 5, Inaccuracy under 10, Mistake under 20 and
+        // Blunder is 20 or more.
         function classifyMove(ply) {
           var m = timeline[ply];
-          if (!m) return null;
+          if (!m || ply < 1) return null;
           var before = timeline[ply - 1].fen;
           var legal = 0;
           try {
@@ -8960,33 +9235,47 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           } catch (e) {
             legal = 0;
           }
-          if (legal === 1) return "forced";
-          if (isBook(ply)) return "book";
-          // A move that mates is always the best move.
+          // With one legal move there is nothing else to pick.
+          if (legal === 1) return "best";
           try {
             if (new Chess(m.fen).in_checkmate()) return "best";
           } catch (e) {}
+          if (isBook(ply)) return "book";
           var e0 = evalCache[keyOf(before)];
           var e1 = evalCache[keyOf(m.fen)];
           if (!e0 || !e1) return null;
           var mover = m.color;
-          var played = m.from + m.to + (m.promotion || "");
-          var best = e0.best || "";
-          var isBest = best.length >= 4 && best.slice(0, 4) === played.slice(0, 4);
-          var mateFor = e0.mate == null ? null : mover === "w" ? e0.mate : -e0.mate;
+          var isBest = sameUci(e0.best || "", playedUci(m));
+          var beforeFor = winFor(e0, mover);
+          var afterFor = winFor(e1, mover);
+          if (beforeFor == null || afterFor == null) return null;
+          m.meta = { b: Math.round(beforeFor * 10) / 10, a: Math.round(afterFor * 10) / 10, alt: e0.alt ? Math.round(winFor(e0.alt, mover) * 10) / 10 : null, best: isBest, d: [e0.depth, e1.depth] };
+          // The small engine search wobbles by a few points between two
+          // positions, so that wobble is taken off before the label is set.
+          // Without it a quiet move that loses nothing can look like an error.
+          var loss = isBest ? 0 : Math.max(0, beforeFor - afterFor - REV_NOISE);
+          var mateBefore = e0.mate == null ? null : mover === "w" ? e0.mate : -e0.mate;
           var mateAfter = e1.mate == null ? null : mover === "w" ? e1.mate : -e1.mate;
-          if (mateFor !== null && mateFor > 0 && !(mateAfter !== null && mateAfter > 0)) return "miss";
-          var afterFor = mover === "w" ? e1.cp : -e1.cp;
-          var beforeFor = mover === "w" ? e0.cp : -e0.cp;
-          var drop = Math.max(0, winPercent(beforeFor) - winPercent(afterFor));
-          var gave = materialOf(before, mover) - materialOf(m.fen, mover);
-          if (isBest && gave >= 2 && afterFor >= 150) return "brilliant";
-          if (isBest && afterFor - beforeFor >= 150 && drop <= 1) return "great";
-          if (isBest && drop <= 2) return "best";
-          if (drop <= 2) return "excellent";
-          if (drop <= 7) return "good";
-          if (drop <= 15) return "inaccuracy";
-          if (drop <= 24) return "mistake";
+          if (mateBefore !== null && mateBefore > 0 && !(mateAfter !== null && mateAfter > 0)) {
+            // A missed mate. It is a blunder only if the game is thrown away.
+            return loss >= 20 ? "blunder" : "miss";
+          }
+          if (isBest) {
+            // A sound piece sacrifice that keeps at least an even game, and
+            // was not played in a position that was already fully won.
+            if (beforeFor < 90 && afterFor >= 50 && isSacrifice(before, m)) return "brilliant";
+            // The only move that holds the win (or the draw), well ahead of
+            // the second best move.
+            if (e0.alt) {
+              var altFor = winFor(e0.alt, mover);
+              if (altFor != null && beforeFor - altFor >= 12) return "great";
+            }
+            return "best";
+          }
+          if (loss < 2) return "excellent";
+          if (loss < 5) return "good";
+          if (loss < 10) return "inaccuracy";
+          if (loss < 20) return "mistake";
           return "blunder";
         }
 
@@ -8994,16 +9283,28 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           if (ply < 1 || ply >= timeline.length) return;
           var cls = classifyMove(ply);
           if (!cls) return;
-          timeline[ply].cls = cls;
-          timeline[ply].loss = winLossFor(ply);
+          var ent = timeline[ply];
+          ent.cls = cls;
+          if (cls === "book" || cls === "best") {
+            ent.loss = 0;
+            return;
+          }
+          var raw = lossFor(ply);
+          if (raw == null) {
+            ent.loss = null;
+            return;
+          }
+          ent.loss = Math.max(0, raw - REV_NOISE);
         }
 
         function classifyAt(ply, live) {
           if (!S.classify || ply < 1 || ply >= timeline.length) return;
           var ent = timeline[ply];
           if (!ent || !timeline[ply - 1]) return;
-          requestEval(timeline[ply - 1].fen, function () {
-            requestEval(ent.fen, function () {
+          var target = EV_REVIEW_DEPTH;
+          evalDeep(timeline[ply - 1].fen, target, function () {
+            if (timeline[ply] !== ent) return;
+            evalDeep(ent.fen, target, function () {
               if (timeline[ply] !== ent) return;
               classifyNow(ply);
               if (live && cursor === ply && S.classify) showClass(ply);
@@ -9162,21 +9463,96 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         }
 
         window.__ev = function () {
-          return { q: evQueue.length, busy: evBusy, worker: !!evWorker, cache: Object.keys(evalCache).length };
+          var busy = 0;
+          for (var i = 0; i < evPool.length; i++) if (evPool[i]._job) busy++;
+          return { q: evQueue.length, busy: busy, workers: evPool.length, cache: Object.keys(evalCache).length };
+        };
+        // Read-only view of the review data, for tests from the console.
+        window.__review = function () {
+          return {
+            moves: timeline.map(function (e, i) {
+              var rec = evalCache[keyOf(e.fen)];
+              var before = i > 0 ? evalCache[keyOf(timeline[i - 1].fen)] : null;
+              return {
+                ply: i,
+                san: e.san || "",
+                cls: e.cls || null,
+                loss: e.loss == null ? null : Math.round(e.loss * 10) / 10,
+                cp: rec ? rec.cp : null,
+                mate: rec ? rec.mate : null,
+                depth: rec ? rec.depth : null,
+                best: before ? before.best : "",
+                alt: before && before.alt ? before.alt.cp : null,
+                meta: e.meta || null,
+              };
+            }),
+            accW: accuracyFor("w"),
+            accB: accuracyFor("b"),
+            depth: EV_REVIEW_DEPTH,
+            ev: window.__ev(),
+          };
         };
 
-        function accuracyFor(color) {
-          var sum = 0;
-          var n = 0;
-          for (var i = 1; i < timeline.length; i++) {
-            if (timeline[i].color !== color) continue;
-            var loss = timeline[i].loss;
-            if (loss == null) continue;
-            sum += 100 * Math.exp(-loss / 30);
-            n++;
-          }
-          return n ? sum / n : null;
+        // Per-move accuracy from the win chance that was given away (the open
+        // formula used by Lichess): 100 with no loss, about 91 at 2 points,
+        // 80 at 5, 64 at 10 and 40 at 20.
+        function moveAccuracy(loss) {
+          var a = 103.1668 * Math.exp(-0.04354 * loss) - 3.1669;
+          return Math.max(0, Math.min(100, a));
         }
+
+        // Game accuracy, built from two averages: a harmonic mean, where one
+        // bad move pulls the score down, and a mean that gives more weight to
+        // the moves where the game swung. This gives numbers close to the
+        // Chess.com review for the same game.
+        function accuracyFor(color) {
+          var accs = [];
+          var plies = [];
+          var last = timeline.length - 1;
+          for (var i = 1; i <= last; i++) {
+            var e = timeline[i];
+            if (e.color !== color || e.loss == null) continue;
+            accs.push(moveAccuracy(e.loss));
+            plies.push(i);
+          }
+          var n = accs.length;
+          if (!n) return null;
+          var hsum = 0;
+          for (var j = 0; j < n; j++) hsum += 1 / Math.max(accs[j], 0.01);
+          var harmonic = n / hsum;
+          var wsum = 0;
+          var vsum = 0;
+          for (var k = 0; k < n; k++) {
+            var lo = Math.max(0, plies[k] - 4);
+            var hi = Math.min(last, plies[k] + 4);
+            var vals = [];
+            for (var t = lo; t <= hi; t++) {
+              var w = winFor(evalCache[keyOf(timeline[t].fen)], color);
+              if (w != null) vals.push(w);
+            }
+            var mean = 0;
+            for (var a = 0; a < vals.length; a++) mean += vals[a];
+            mean = vals.length ? mean / vals.length : 50;
+            var v = 0;
+            for (var b = 0; b < vals.length; b++) v += (vals[b] - mean) * (vals[b] - mean);
+            var sd = vals.length ? Math.sqrt(v / vals.length) : 0;
+            var wt = (sd + 1) * (sd + 1);
+            wsum += wt * accs[k];
+            vsum += wt;
+          }
+          var wmean = vsum ? wsum / vsum : 0;
+          return Math.max(0, Math.min(100, (harmonic + wmean) / 2));
+        }
+
+        // Fixed depth for every review search. A time-limited search stops at
+        // a different depth in each position, and the score jumps between
+        // them; that was the main reason the labels and accuracy were wrong.
+        var EV_REVIEW_DEPTH = 13;
+        // Win-chance points taken off as engine wobble before a move is
+        // labelled. The small engine changes its score by 50 to 100 points
+        // between two quiet positions; real errors are larger than that.
+        var REV_NOISE = 10;
+        var reviewBusy = false;
 
         var reviewRun = 0;
         var CLASS_COLOR = {
@@ -9244,11 +9620,66 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           }
         }
 
+        // Win chance graph, like the one on the Chess.com game review. The
+        // line shows White's win chance for each position. Marks sit on the
+        // bad moves, and a tap on the graph jumps to that move.
+        function reviewGraph() {
+          var box = $("revGraph");
+          if (!box) return;
+          var last = timeline.length - 1;
+          if (last < 1) {
+            box.innerHTML = "";
+            return;
+          }
+          var W = Math.round(box.clientWidth || 300);
+          if (W < 120) W = 120;
+          var H = 72;
+          var pts = [];
+          var prev = 50;
+          for (var i = 0; i <= last; i++) {
+            var rec = evalCache[keyOf(timeline[i].fen)];
+            var wp = rec ? winFor(rec, "w") : prev;
+            if (wp == null) wp = prev;
+            prev = wp;
+            pts.push(wp);
+          }
+          function gx(i) {
+            return (i / last) * (W - 10) + 5;
+          }
+          function gy(w) {
+            return H - 5 - (w / 100) * (H - 14);
+          }
+          var line = "M" + gx(0).toFixed(1) + "," + gy(pts[0]).toFixed(1);
+          for (var j = 1; j <= last; j++) line += " L" + gx(j).toFixed(1) + "," + gy(pts[j]).toFixed(1);
+          var area = line + " L" + (W - 5) + "," + (H - 1) + " L5," + (H - 1) + " Z";
+          var dots = "";
+          for (var k = 1; k <= last; k++) {
+            var c = timeline[k].cls;
+            if (!c) continue;
+            var col = c === "blunder" || c === "miss" ? "#fa412d" : c === "mistake" ? "#ffa459" : REV_WARN[c] ? "#f7c631" : "";
+            if (!col) continue;
+            dots +=
+              '<circle cx="' + gx(k).toFixed(1) + '" cy="' + gy(pts[k]).toFixed(1) + '" r="' + (c === "blunder" ? 3.8 : 2.8) + '" fill="' + col + '" stroke="#171513" stroke-width="1"/>';
+          }
+          var mid = gy(50).toFixed(1);
+          var curX = gx(Math.max(0, Math.min(last, cursor))).toFixed(1);
+          box.innerHTML =
+            '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
+            '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#191715"/>' +
+            '<path d="' + area + '" fill="rgba(241,236,228,0.09)"/>' +
+            '<line x1="5" x2="' + (W - 5) + '" y1="' + mid + '" y2="' + mid + '" stroke="#4b4540" stroke-width="1" stroke-dasharray="3 3"/>' +
+            '<path d="' + line + '" fill="none" stroke="#ece7df" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+            dots +
+            '<line x1="' + curX + '" x2="' + curX + '" y1="2" y2="' + (H - 2) + '" stroke="#9fc36a" stroke-width="1.4"/>' +
+            "</svg>";
+        }
+
         function renderReview() {
           var list = $("revList");
           list.textContent = "";
           paintRevCard("w", accuracyFor("w"));
           paintRevCard("b", accuracyFor("b"));
+          reviewGraph();
           var last = timeline.length - 1;
           var label = "Start";
           if (cursor > 0 && timeline[cursor]) {
@@ -9264,6 +9695,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             empty.className = "revEmpty";
             empty.textContent = "No moves to review yet.";
             list.appendChild(empty);
+            if (!reviewBusy) $("revNote").textContent = "No moves to review yet.";
             return;
           }
           for (var i = 1; i < timeline.length; i += 2) {
@@ -9300,6 +9732,18 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             }
             list.appendChild(row);
           }
+          // The note under the graph tells what the chosen move was and why.
+          if (!reviewBusy) {
+            var note = "";
+            var curEnt = cursor > 0 ? timeline[cursor] : null;
+            if (curEnt && curEnt.cls) {
+              note = curEnt.san + " — " + CLASS_LABEL[curEnt.cls];
+              if (curEnt.loss != null && (curEnt.cls === "inaccuracy" || curEnt.cls === "mistake" || curEnt.cls === "blunder" || curEnt.cls === "miss")) {
+                note += " · gave up " + Math.round(curEnt.loss) + "% win chance";
+              }
+            }
+            $("revNote").textContent = note || "Tap a move or the graph. Use the arrows to step.";
+          }
           // Scroll only the move list, so the board stays in view.
           var cur = list.querySelector(".revPly.cur");
           if (cur) {
@@ -9316,10 +9760,12 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           var prog = $("revProgress");
           if (n < 2) {
             prog.hidden = true;
+            reviewBusy = false;
             $("revNote").textContent = "No moves to review yet.";
             renderReview();
             return;
           }
+          reviewBusy = true;
           prog.hidden = false;
           $("revBar").style.width = "0%";
           var i = 0;
@@ -9327,13 +9773,12 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           function next() {
             if (run !== reviewRun) return;
             if (i >= n) {
+              reviewBusy = false;
               $("revBar").style.width = "100%";
               prog.hidden = true;
-              var missing = 0;
-              for (var q = 1; q < n; q++) if (!timeline[q].cls) missing++;
-              $("revNote").textContent = missing
-                ? "Review ready. Some moves could not be scored."
-                : "Review ready. Tap a move or use the arrows.";
+              // One last pass over every move, so all labels come from the
+              // final scores in the cache and nothing is left half done.
+              for (var q = 1; q < n; q++) classifyNow(q);
               renderReview();
               updateMoves();
               updateEvalBar();
@@ -9341,13 +9786,13 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
               return;
             }
             var ent = timeline[i];
-            requestEval(ent.fen, function () {
+            evalDeep(ent.fen, EV_REVIEW_DEPTH, function () {
               if (run !== reviewRun) return;
               if (i >= 1) classifyNow(i);
               i++;
               $("revBar").style.width = Math.round((i / n) * 100) + "%";
               if (i < n) $("revNote").textContent = "Analyzing move " + Math.min(i, n - 1) + " of " + (n - 1) + "…";
-              if (i % 2 === 0) renderReview();
+              if (i % 2 === 0 || i === n) renderReview();
               next();
             });
           }
@@ -9404,6 +9849,9 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             paintFires();
             paintShrine();
             if (cursor && timeline[cursor] && timeline[cursor].cls) showClass(cursor);
+            // A search stops while the board is in the review. Start it
+            // again if the game is still on and the engine has the move.
+            if (cursor === timeline.length - 1 && !over) maybeEngine();
           }, 40);
         }
 
@@ -9732,6 +10180,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           $("overScore").textContent = score;
           $("overTitle").textContent = title;
           $("overText").textContent = text;
+          resultInfo = { icon: icon, score: score, title: title, text: text, flagged: false };
           $("over").hidden = false;
           updateStatus();
         }
@@ -9752,6 +10201,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           thinking = false;
           over = false;
           overShown = false;
+          resultInfo = null;
           scored = false;
           pendingPromo = null;
           pending = null;
@@ -9777,7 +10227,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
             worker.postMessage("stop");
             worker.postMessage("ucinewgame");
           }
-          if (evWorker) evWorker.postMessage("ucinewgame");
+          for (var ei = 0; ei < evPool.length; ei++) if (!evPool[ei]._job) evPool[ei].postMessage("ucinewgame");
           ground.cancelPremove();
           ground.set({ orientation: boardOrientation() });
           $("over").hidden = true;
@@ -10033,6 +10483,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
         function resetAfterLoad() {
           over = false;
           overShown = false;
+          resultInfo = null;
           thinking = false;
           pending = null;
           searchId++;
@@ -10335,6 +10786,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           pname.b = (obj.n && cleanName(obj.n[1])) || "";
           over = false;
           overShown = false;
+          resultInfo = null;
           scored = true;
           flagged = false;
           clearShapes();
@@ -11002,6 +11454,14 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
           setHomeScreen("homeMain");
         };
         $("revClose").onclick = closeReview;
+        $("revGraph").onclick = function (e) {
+          var last = timeline.length - 1;
+          if (last < 1) return;
+          var r = this.getBoundingClientRect();
+          if (!r.width) return;
+          var f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          reviewGo(Math.round(f * last));
+        };
         $("revFirst").onclick = function () {
           reviewGo(0);
         };
